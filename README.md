@@ -1,38 +1,26 @@
-<!--
-MODE D'EMPLOI DU MODÈLE : supprimez ce bloc quand votre README est rempli.
+# Les centrales électriques du monde : taille, âge et combustible
 
-1. Sur la page GitHub du modèle, cliquez sur « Use this template » puis « Create a new repository ».
-   Nom : stats-exploratoires-nom1-nom2 (vos deux noms de famille ; un seul si vous êtes seul).
-   Visibilité : Public. Une seule personne de l'équipe crée le dépôt.
-2. En équipe : Settings > Collaborators > Add people, et invitez votre binôme. Chacun fait des commits.
-3. Envoyez le lien du dépôt par le formulaire du cours, avec vos noms, votre jeu et vos questions.
-4. Récupérez le dépôt sur votre ordinateur (git clone, GitHub Desktop, ou « Code > Download ZIP »),
-   installez les bibliothèques (pip install -r requirements.txt) et ouvrez notebooks/analyse.ipynb.
-   Sur Google Colab : ouvrez le notebook depuis GitHub, puis exécutez dans une première cellule
-   !git clone <lien de votre dépôt> et %cd <nom du dépôt>/notebooks ; supprimez cette cellule à la fin.
-5. Un commit à la fin de chaque partie. Remplissez ce README à la fin du jour 2.
-   Les figures à montrer ici s'enregistrent dans figures/ avec sauver_figure(fig, "nom") dans le notebook.
--->
+**Équipe :** Fidélia SOWAKOUDE · Statistiques exploratoires · décembre 2026
 
-# Titre de votre projet
-
-**Équipe :** Prénom Nom, Prénom Nom · Statistiques exploratoires · *date*
-
-**Jeu de données :** *nom du jeu* ([fiche](catalogue/nom_du_jeu/FICHE.md))
+**Jeu de données :** centrales électriques du monde ([fiche](catalogue/centrales/FICHE.md))
 
 ## Question
 
-*En deux ou trois phrases : ce que vous avez voulu savoir, et vos questions de départ.*
+J'ai voulu comprendre comment le parc mondial de centrales électriques varie selon le type d'énergie et la région du monde. Trois questions de départ :
+
+1. L'année de mise en service (`annee_mise_en_service`) varie-t-elle selon la région du monde ?
+2. La puissance installée (`puissance_mw`) diffère-t-elle selon le combustible ?
+3. La répartition des combustibles diffère-t-elle selon la région ?
 
 ## Jeu de données
 
-*Une ou deux phrases : source, licence, ce que représente une ligne, combien de lignes vous avez gardées après la préparation.*
+*Global Power Plant Database* du World Resources Institute (2021), sous licence CC BY 4.0 : une compilation de bases nationales, de données d'entreprises et de wikis collaboratifs. Une ligne correspond à une centrale électrique. Après la préparation, j'ai gardé 34 932 centrales sur 34 936 : seules 4 lignes sans région ont été retirées. La question 1 porte sur les 17 446 centrales dont l'année de mise en service est connue.
 
 ## Reproduire l'analyse
 
 ```bash
-git clone https://github.com/<pseudo>/stats-exploratoires-nom1-nom2.git
-cd stats-exploratoires-nom1-nom2
+git clone https://github.com/Fidelia-x/stats-exploratoires-sowakoude.git
+cd stats-exploratoires-sowakoude
 pip install -r requirements.txt
 jupyter lab notebooks/analyse.ipynb
 ```
@@ -41,30 +29,34 @@ Puis, dans Jupyter : *Noyau → Redémarrer et tout exécuter*.
 
 ## Résultats clés
 
-*3 résultats, chacun avec son chiffre. Une figure, suivie d'une phrase de lecture.*
+1. **La puissance dépend fortement du combustible.** La puissance médiane est de 1 888 MW pour une centrale nucléaire, contre 5,8 MW pour une centrale solaire. Une ANOVA sur le logarithme de la puissance donne p < 0,001 et η² = 0,37, un effet fort : le combustible explique environ 37 % de la variabilité.
+2. **L'âge du parc dépend de la région, mais surtout du combustible.** Pour l'hydraulique, l'année médiane de mise en service est 1965 en Europe, contre 1979 dans les Amériques et 2002 en Asie. Pour le solaire (2013 contre 2016) et le charbon (1978 contre 1980), l'Europe et les Amériques ont presque le même âge : une partie des différences entre régions vient du mélange de combustibles.
+3. **Le mélange de combustibles diffère d'une région à l'autre, mais modérément.** Le charbon représente 18 % des centrales en Asie, contre 4 % en Europe. Un test du khi-deux donne p < 0,001 et un V de Cramér de 0,20, un lien faible à moyen : l'hydraulique et le solaire sont présents dans toutes les régions.
 
-1. 
-2. 
-3. 
+![Puissance installée selon le combustible](figures/puissance_par_combustible.png)
 
-![Titre de la figure](figures/nom_de_la_figure.png)
-
-*Lecture de la figure.*
+*Lecture : sur une échelle logarithmique, les centrales nucléaires, au charbon et au gaz ont des puissances médianes de 150 à 1 900 MW. Les centrales solaires, hydrauliques et éoliennes restent sous 30 MW. Les boîtes se chevauchent : certaines grandes centrales hydrauliques dépassent des centrales au charbon.*
 
 ## Limites
 
-- 
-- 
+- **Couverture inégale de la base.** Les Amériques et l'Europe représentent 73 % des lignes, l'Afrique moins de 2 %. Les fréquences décrivent la base, pas le parc mondial réel. La base date de 2021, donc les centrales plus récentes manquent.
+- **Des valeurs manquantes qui ne sont pas dues au hasard.** L'année de mise en service manque pour 50 % des centrales : 76 % en Europe et 93 % en Océanie, contre 18 % dans les Amériques. La question 1 repose donc sur un sous-ensemble déséquilibré, avec seulement 39 centrales en Océanie.
+- **Des centrales comptées, pas des mégawatts.** Toutes les analyses comptent des centrales : une petite installation solaire pèse autant qu'une centrale nucléaire. Pondérer par la puissance donnerait une autre image du mix énergétique.
+- **Des liens, pas des causes.** Avec près de 35 000 centrales, presque tout écart est significatif : c'est la taille de l'effet qui dit s'il est important. Des variables absentes du fichier, comme la politique énergétique ou les ressources naturelles, peuvent expliquer les différences entre régions.
 
 ## Répartition du travail
 
-*En équipe : qui a fait quoi (parties du notebook, README, relecture). Chacun doit pouvoir expliquer tout le notebook.*
+J'ai réalisé le projet seule.
 
 ## Usage de l'IA
 
-*Outils utilisés (ChatGPT, Claude, Copilot…), ce que vous leur avez demandé, pour quelle partie, et ce que vous avez gardé ou modifié. Si vous n'en avez pas utilisé, écrivez-le.*
+J'ai utilisé **Claude (Anthropic)**, via Claude Code dans VS Code, comme aide tout au long du projet :
+
+- Vérifier la présentation du jeu de données et les types de variables, et ajouter une troisième question de type qualitative × qualitative.
+- Proposer les croisements, la variable confondante (le combustible)
+- Proposer des pistes de rédaction pour la conclusion et les limites.
 
 ## Sources
 
-- Données : *la citation donnée en bas de la fiche du jeu*
-- Code repris d'un site ou d'un tutoriel : *lien, et partie du notebook concernée*
+- Données : Global Energy Observatory, Google, KTH Royal Institute of Technology in Stockholm, Enipedia, World Resources Institute. *Global Power Plant Database*, 2021. https://github.com/wri/global-power-plant-database. Licence CC BY 4.0.
+- Code repris d'un site ou d'un tutoriel : aucun en dehors du modèle du cours. L'aide de l'IA est décrite dans la section *Usage de l'IA*.
